@@ -60,6 +60,12 @@
         <button onclick="hideModals()" class="text-2xl">&times;</button>
       </div>
       <p class="text-2xl font-bold text-green-600 mb-4">Wallet: <span id="dashWallet">₦0</span></p>
+      <div class="mb-4 p-3 bg-blue-50 rounded">
+        <h4 class="font-semibold mb-2">Fund Wallet with Paystack</h4>
+        <input id="fundAmount" type="number" placeholder="Amount (₦)" class="border p-2 rounded mr-2 w-32" value="1000">
+        <button onclick="fundWallet()" class="bg-blue-600 text-white px-4 py-2 rounded">Fund Wallet</button>
+        <p id="fundMsg" class="text-sm mt-2"></p>
+      </div>
       <div class="mb-4">
         <input id="withdrawAmount" type="number" placeholder="Amount to withdraw" class="border p-2 rounded mr-2">
         <input id="withdrawAccount" placeholder="Bank account / wallet" class="border p-2 rounded mr-2">
@@ -150,7 +156,7 @@
 
   <footer class="bg-gray-800 text-white py-8 text-center text-sm">
     <p>CardSwap Demo — User accounts, wallet & order tracking</p>
-    <p class="text-gray-400 mt-1">Not connected to real payment processors. For demonstration only.</p>
+    <p class="text-gray-400 mt-1">Paystack integration enabled. For demonstration and testing.</p>
   </footer>
 
   <script>
@@ -271,6 +277,21 @@
           <div class="text-xs text-gray-500">${o.verification_note || ''}</div>
         </div>`
       ).join('') || '<p class="text-gray-500">No orders yet</p>';
+    }
+
+    async function fundWallet() {
+      const amount = document.getElementById('fundAmount').value;
+      const msg = document.getElementById('fundMsg');
+      msg.textContent = 'Initializing...';
+      const data = await api('/api/paystack/initialize', {
+        method: 'POST',
+        body: JSON.stringify({ amount: parseFloat(amount) })
+      });
+      if (data.success && data.authorization_url) {
+        window.location.href = data.authorization_url;
+      } else {
+        msg.textContent = data.message || 'Failed to start payment';
+      }
     }
 
     async function withdraw() {
