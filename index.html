@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardSwap - Trade Gift Cards for Naira</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="bg-gray-50">
+  <nav class="bg-white shadow sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-xl font-bold text-blue-600">CardSwap</span>
+      </div>
+      <div class="flex items-center gap-4 text-sm">
+        <a href="#rates" class="hidden md:block">Rates</a>
+        <a href="#sell" class="hidden md:block">Sell</a>
+        <div id="authArea">
+          <button onclick="showLogin()" class="text-blue-600">Login</button>
+          <button onclick="showRegister()" class="bg-blue-600 text-white px-3 py-1 rounded">Register</button>
+        </div>
+        <div id="userArea" class="hidden flex items-center gap-3">
+          <span id="walletDisplay" class="font-semibold text-green-600">₦0</span>
+          <button onclick="showDashboard()" class="text-blue-600">Dashboard</button>
+          <button onclick="logout()" class="text-red-500">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-xl w-96">
+      <h2 class="text-xl font-bold mb-4">Login</h2>
+      <input id="loginEmail" type="email" placeholder="Email" class="w-full border p-2 rounded mb-3">
+      <input id="loginPassword" type="password" placeholder="Password" class="w-full border p-2 rounded mb-4">
+      <button onclick="login()" class="w-full bg-blue-600 text-white py-2 rounded">Login</button>
+      <button onclick="hideModals()" class="w-full mt-2 text-gray-500">Cancel</button>
+      <p id="loginMsg" class="text-sm text-red-500 mt-2"></p>
+    </div>
+  </div>
+
+  <div id="registerModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-xl w-96">
+      <h2 class="text-xl font-bold mb-4">Create Account</h2>
+      <input id="regName" placeholder="Full Name" class="w-full border p-2 rounded mb-3">
+      <input id="regEmail" type="email" placeholder="Email" class="w-full border p-2 rounded mb-3">
+      <input id="regPhone" placeholder="Phone" class="w-full border p-2 rounded mb-3">
+      <input id="regPassword" type="password" placeholder="Password" class="w-full border p-2 rounded mb-4">
+      <button onclick="register()" class="w-full bg-blue-600 text-white py-2 rounded">Register</button>
+      <button onclick="hideModals()" class="w-full mt-2 text-gray-500">Cancel</button>
+      <p id="regMsg" class="text-sm text-red-500 mt-2"></p>
+    </div>
+  </div>
+
+  <div id="dashboardModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50 overflow-auto">
+    <div class="bg-white p-6 rounded-xl w-full max-w-2xl m-4">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold">My Dashboard</h2>
+        <button onclick="hideModals()" class="text-2xl">&times;</button>
+      </div>
+      <p class="text-2xl font-bold text-green-600 mb-4">Wallet: <span id="dashWallet">₦0</span></p>
+      <div class="mb-4">
+        <input id="withdrawAmount" type="number" placeholder="Amount to withdraw" class="border p-2 rounded mr-2">
+        <input id="withdrawAccount" placeholder="Bank account / wallet" class="border p-2 rounded mr-2">
+        <button onclick="withdraw()" class="bg-green-600 text-white px-4 py-2 rounded">Withdraw</button>
+      </div>
+      <h3 class="font-semibold mb-2">My Orders</h3>
+      <div id="myOrders" class="space-y-2 max-h-64 overflow-auto"></div>
+    </div>
+  </div>
+
+  <section class="bg-gradient-to-r from-blue-600 to-teal-500 text-white py-16">
+    <div class="max-w-6xl mx-auto px-4 text-center">
+      <h1 class="text-4xl md:text-5xl font-bold mb-4">Trade Gift Cards for Naira</h1>
+      <p class="text-lg mb-6">Create an account, sell cards, track orders, and manage your wallet.</p>
+      <button onclick="showRegister()" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold">Get Started</button>
+    </div>
+  </section>
+
+  <section id="rates" class="py-12 bg-white">
+    <div class="max-w-4xl mx-auto px-4">
+      <h2 class="text-2xl font-bold text-center mb-6">Rate Calculator</h2>
+      <div class="bg-gray-50 p-6 rounded-xl">
+        <div class="grid md:grid-cols-2 gap-4">
+          <select id="cardSelect" class="border p-3 rounded" onchange="calculate()">
+            <option>Amazon</option>
+            <option>Apple / iTunes</option>
+            <option>Steam</option>
+            <option>Google Play</option>
+            <option>Visa / Mastercard Prepaid</option>
+            <option>Sephora</option>
+            <option>Xbox</option>
+            <option>PlayStation</option>
+          </select>
+          <input id="amount" type="number" value="100" class="border p-3 rounded" oninput="calculate()">
+        </div>
+        <div class="mt-4 text-center">
+          <p id="rateDisplay" class="text-xl font-bold text-blue-600">—</p>
+          <p id="payoutDisplay" class="text-3xl font-bold text-green-600">₦0</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sell" class="py-12 bg-gray-100">
+    <div class="max-w-xl mx-auto px-4">
+      <h2 class="text-2xl font-bold text-center mb-6">Sell a Gift Card</h2>
+      <form id="sellForm" class="bg-white p-6 rounded-xl shadow space-y-4" onsubmit="submitSell(event)">
+        <select id="sellCard" class="w-full border p-3 rounded" required>
+          <option>Amazon</option>
+          <option>Apple / iTunes</option>
+          <option>Steam</option>
+          <option>Google Play</option>
+          <option>Visa / Mastercard Prepaid</option>
+          <option>Other</option>
+        </select>
+        <input id="sellAmount" type="number" placeholder="Face value (USD)" class="w-full border p-3 rounded" required>
+        <select id="sellFormat" class="w-full border p-3 rounded">
+          <option>E-code / Digital</option>
+          <option>Physical Card</option>
+        </select>
+        <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded font-semibold">Submit Order</button>
+      </form>
+      <div id="sellResult" class="hidden mt-4 p-4 bg-green-100 rounded"></div>
+    </div>
+  </section>
+
+  <section class="py-12 bg-white">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-2xl font-bold text-center mb-6">Admin (Demo)</h2>
+      <button onclick="loadAdminOrders()" class="bg-gray-700 text-white px-4 py-2 rounded mb-4">Refresh Orders</button>
+      <div class="overflow-x-auto">
+        <table class="min-w-full text-sm">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="p-2 text-left">ID</th>
+              <th class="p-2 text-left">User</th>
+              <th class="p-2 text-left">Card</th>
+              <th class="p-2 text-left">Amount</th>
+              <th class="p-2 text-left">Status</th>
+              <th class="p-2 text-left">Action</th>
+            </tr>
+          </thead>
+          <tbody id="adminTable"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-gray-800 text-white py-8 text-center text-sm">
+    <p>CardSwap Demo — User accounts, wallet & order tracking</p>
+    <p class="text-gray-400 mt-1">Not connected to real payment processors. For demonstration only.</p>
+  </footer>
+
+  <script>
+    let currentUser = null;
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        ...opts,
+        headers: {'Content-Type': 'application/json', ...opts.headers},
+        credentials: 'include'
+      });
+      return res.json();
+    }
+
+    function showLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
+    function showRegister() { document.getElementById('registerModal').classList.remove('hidden'); }
+    function showDashboard() { 
+      document.getElementById('dashboardModal').classList.remove('hidden'); 
+      loadMyOrders();
+    }
+    function hideModals() {
+      document.querySelectorAll('[id$="Modal"]').forEach(m => m.classList.add('hidden'));
+    }
+
+    async function register() {
+      const data = await api('/api/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('regName').value,
+          email: document.getElementById('regEmail').value,
+          phone: document.getElementById('regPhone').value,
+          password: document.getElementById('regPassword').value
+        })
+      });
+      if (data.success) {
+        hideModals();
+        checkAuth();
+      } else {
+        document.getElementById('regMsg').textContent = data.message;
+      }
+    }
+
+    async function login() {
+      const data = await api('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value,
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      if (data.success) {
+        hideModals();
+        checkAuth();
+      } else {
+        document.getElementById('loginMsg').textContent = data.message;
+      }
+    }
+
+    async function logout() {
+      await api('/api/logout', {method: 'POST'});
+      currentUser = null;
+      updateUI();
+    }
+
+    async function checkAuth() {
+      const data = await api('/api/me');
+      if (data.logged_in) {
+        currentUser = data.user;
+      } else {
+        currentUser = null;
+      }
+      updateUI();
+    }
+
+    function updateUI() {
+      if (currentUser) {
+        document.getElementById('authArea').classList.add('hidden');
+        document.getElementById('userArea').classList.remove('hidden');
+        document.getElementById('walletDisplay').textContent = '₦' + Number(currentUser.wallet_balance).toLocaleString();
+        document.getElementById('dashWallet').textContent = '₦' + Number(currentUser.wallet_balance).toLocaleString();
+      } else {
+        document.getElementById('authArea').classList.remove('hidden');
+        document.getElementById('userArea').classList.add('hidden');
+      }
+    }
+
+    async function calculate() {
+      const card = document.getElementById('cardSelect').value;
+      const amount = document.getElementById('amount').value;
+      const data = await api('/api/calculate', {method:'POST', body: JSON.stringify({card, amount})});
+      document.getElementById('rateDisplay').textContent = '₦' + data.rate.toLocaleString() + ' / $1';
+      document.getElementById('payoutDisplay').textContent = '₦' + data.payout.toLocaleString();
+    }
+
+    async function submitSell(e) {
+      e.preventDefault();
+      if (!currentUser) { showLogin(); return; }
+      const data = await api('/api/sell', {
+        method: 'POST',
+        body: JSON.stringify({
+          card_type: document.getElementById('sellCard').value,
+          amount: document.getElementById('sellAmount').value,
+          card_format: document.getElementById('sellFormat').value
+        })
+      });
+      const div = document.getElementById('sellResult');
+      div.classList.remove('hidden');
+      div.innerHTML = data.success 
+        ? `<strong>Order ${data.order_id}</strong> submitted. Estimated payout: ₦${data.estimated_payout.toLocaleString()}`
+        : data.message;
+    }
+
+    async function loadMyOrders() {
+      const orders = await api('/api/my-orders');
+      document.getElementById('myOrders').innerHTML = orders.map(o => 
+        `<div class="border p-2 rounded text-sm">
+          <strong>${o.id}</strong> — ${o.card_type} $${o.amount} — <span class="font-medium">${o.status}</span>
+          <div class="text-xs text-gray-500">${o.verification_note || ''}</div>
+        </div>`
+      ).join('') || '<p class="text-gray-500">No orders yet</p>';
+    }
+
+    async function withdraw() {
+      const data = await api('/api/withdraw', {
+        method: 'POST',
+        body: JSON.stringify({
+          amount: document.getElementById('withdrawAmount').value,
+          account: document.getElementById('withdrawAccount').value
+        })
+      });
+      alert(data.message || (data.success ? 'Withdrawal recorded' : 'Failed'));
+      if (data.success) checkAuth();
+    }
+
+    async function loadAdminOrders() {
+      const orders = await api('/api/admin/orders');
+      document.getElementById('adminTable').innerHTML = orders.map(o => `
+        <tr class="border-t">
+          <td class="p-2 font-mono">${o.id}</td>
+          <td class="p-2">${o.name || '—'}</td>
+          <td class="p-2">${o.card_type}</td>
+          <td class="p-2">$${o.amount}</td>
+          <td class="p-2">${o.status}</td>
+          <td class="p-2"><button onclick="verify('${o.id}')" class="text-blue-600">Verify</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function verify(id) {
+      await api(`/api/admin/verify/${id}`, {method:'POST'});
+      loadAdminOrders();
+      checkAuth();
+    }
+
+    checkAuth();
+    calculate();
+  </script>
+</body>
+</html>
