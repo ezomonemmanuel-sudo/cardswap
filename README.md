@@ -1,26 +1,16 @@
-# CardSwap – Gift Card Trading Platform
+# CardSwap
 
-Gift card trading platform with user accounts, wallet, and order tracking.
+Complete gift card trading platform.
 
 ## Features
-- User registration & login
-- Personal Naira wallet
-- Sell gift cards (order creation)
-- Order tracking
-- Withdrawal requests
-- Admin verification simulation (credits wallet on approval)
-- Rate calculator
+- Country selection
+- Email verification
+- Admin dashboard with approve/reject and BTC conversion
+- Paystack funding
+- Naira and Bitcoin wallets
 
-## Run locally
-```bash
-pip install -r requirements.txt
-python app.py
-```
-Open http://localhost:5000
+## Email
+Emmyreign414@gmail.com
 
 ## Deploy
-Works on Railway, Render, Fly.io, or any VPS.  
-Set `SECRET_KEY` environment variable in production.
-
-**This is still a demonstration.**  
-Real payment processing (Paystack/Flutterwave), live gift-card verification, and compliance are not included.
+Auto-deploys to Render on push.
