@@ -3,19 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CardSwap - Trade Gift Cards for Naira</title>
+  <title>CardSwap - Trade Gift Cards for Naira & Bitcoin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 </head>
 <body class="bg-gray-50">
   <nav class="bg-white shadow sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <span class="text-xl font-bold text-blue-600">CardSwap</span>
-      </div>
+      <span class="text-xl font-bold text-blue-600">CardSwap</span>
       <div class="flex items-center gap-4 text-sm">
-        <a href="#rates" class="hidden md:block">Rates</a>
-        <a href="#sell" class="hidden md:block">Sell</a>
+        <a href="#rates">Rates</a>
+        <a href="#sell">Sell</a>
         <div id="authArea">
           <button onclick="showLogin()" class="text-blue-600">Login</button>
           <button onclick="showRegister()" class="bg-blue-600 text-white px-3 py-1 rounded">Register</button>
@@ -46,10 +44,21 @@
       <input id="regName" placeholder="Full Name" class="w-full border p-2 rounded mb-3">
       <input id="regEmail" type="email" placeholder="Email" class="w-full border p-2 rounded mb-3">
       <input id="regPhone" placeholder="Phone" class="w-full border p-2 rounded mb-3">
+      <select id="regCountry" class="w-full border p-2 rounded mb-3"></select>
       <input id="regPassword" type="password" placeholder="Password" class="w-full border p-2 rounded mb-4">
       <button onclick="register()" class="w-full bg-blue-600 text-white py-2 rounded">Register</button>
       <button onclick="hideModals()" class="w-full mt-2 text-gray-500">Cancel</button>
       <p id="regMsg" class="text-sm text-red-500 mt-2"></p>
+    </div>
+  </div>
+
+  <div id="verifyModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-xl w-96">
+      <h2 class="text-xl font-bold mb-4">Verify Email</h2>
+      <p class="text-sm mb-3">Enter the 6-digit code (sent to Emmyreign414@gmail.com).</p>
+      <input id="verifyCode" placeholder="Verification code" class="w-full border p-2 rounded mb-4">
+      <button onclick="verifyEmail()" class="w-full bg-blue-600 text-white py-2 rounded">Verify</button>
+      <p id="verifyMsg" class="text-sm mt-2"></p>
     </div>
   </div>
 
@@ -59,46 +68,37 @@
         <h2 class="text-xl font-bold">My Dashboard</h2>
         <button onclick="hideModals()" class="text-2xl">&times;</button>
       </div>
-      <p class="text-2xl font-bold text-green-600 mb-4">Wallet: <span id="dashWallet">₦0</span></p>
-      <div class="mb-4 p-3 bg-blue-50 rounded">
-        <h4 class="font-semibold mb-2">Fund Wallet with Paystack</h4>
-        <input id="fundAmount" type="number" placeholder="Amount (₦)" class="border p-2 rounded mr-2 w-32" value="1000">
-        <button onclick="fundWallet()" class="bg-blue-600 text-white px-4 py-2 rounded">Fund Wallet</button>
-        <p id="fundMsg" class="text-sm mt-2"></p>
+      <div class="grid grid-cols-2 gap-4 mb-4">
+        <div class="bg-green-50 p-3 rounded"><p class="text-sm">Naira Wallet</p><p id="dashWallet" class="text-xl font-bold text-green-600">₦0</p></div>
+        <div class="bg-orange-50 p-3 rounded"><p class="text-sm">Bitcoin</p><p id="dashBTC" class="text-xl font-bold text-orange-600">0 BTC</p></div>
       </div>
-      <div class="mb-4">
-        <input id="withdrawAmount" type="number" placeholder="Amount to withdraw" class="border p-2 rounded mr-2">
-        <input id="withdrawAccount" placeholder="Bank account / wallet" class="border p-2 rounded mr-2">
-        <button onclick="withdraw()" class="bg-green-600 text-white px-4 py-2 rounded">Withdraw</button>
+      <div class="mb-4 p-3 bg-blue-50 rounded">
+        <h4 class="font-semibold mb-2">Fund Wallet (Paystack)</h4>
+        <input id="fundAmount" type="number" value="1000" class="border p-2 rounded mr-2 w-32">
+        <button onclick="fundWallet()" class="bg-blue-600 text-white px-4 py-2 rounded">Fund</button>
+        <p id="fundMsg" class="text-sm mt-1"></p>
       </div>
       <h3 class="font-semibold mb-2">My Orders</h3>
-      <div id="myOrders" class="space-y-2 max-h-64 overflow-auto"></div>
+      <div id="myOrders" class="space-y-2 max-h-48 overflow-auto"></div>
     </div>
   </div>
 
-  <section class="bg-gradient-to-r from-blue-600 to-teal-500 text-white py-16">
-    <div class="max-w-6xl mx-auto px-4 text-center">
-      <h1 class="text-4xl md:text-5xl font-bold mb-4">Trade Gift Cards for Naira</h1>
-      <p class="text-lg mb-6">Create an account, sell cards, track orders, and manage your wallet.</p>
-      <button onclick="showRegister()" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold">Get Started</button>
-    </div>
+  <section class="bg-gradient-to-r from-blue-600 to-teal-500 text-white py-16 text-center">
+    <h1 class="text-4xl font-bold mb-4">Trade Gift Cards for Naira & Bitcoin</h1>
+    <p class="text-lg mb-6">Fast payouts. Multiple countries. Instant wallet.</p>
+    <button onclick="showRegister()" class="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold">Get Started</button>
   </section>
 
   <section id="rates" class="py-12 bg-white">
     <div class="max-w-4xl mx-auto px-4">
-      <h2 class="text-2xl font-bold text-center mb-6">Rate Calculator</h2>
+      <h2 class="text-2xl font-bold text-center mb-6">Live Rates</h2>
+      <div class="grid md:grid-cols-2 gap-4 mb-6">
+        <div class="bg-gray-50 p-4 rounded text-center"><p class="text-sm">BTC / NGN</p><p id="btcRate" class="text-2xl font-bold">—</p></div>
+        <div class="bg-gray-50 p-4 rounded text-center"><p class="text-sm">BTC / USD</p><p id="btcUsd" class="text-2xl font-bold">—</p></div>
+      </div>
       <div class="bg-gray-50 p-6 rounded-xl">
         <div class="grid md:grid-cols-2 gap-4">
-          <select id="cardSelect" class="border p-3 rounded" onchange="calculate()">
-            <option>Amazon</option>
-            <option>Apple / iTunes</option>
-            <option>Steam</option>
-            <option>Google Play</option>
-            <option>Visa / Mastercard Prepaid</option>
-            <option>Sephora</option>
-            <option>Xbox</option>
-            <option>PlayStation</option>
-          </select>
+          <select id="cardSelect" class="border p-3 rounded" onchange="calculate()"></select>
           <input id="amount" type="number" value="100" class="border p-3 rounded" oninput="calculate()">
         </div>
         <div class="mt-4 text-center">
@@ -113,15 +113,9 @@
     <div class="max-w-xl mx-auto px-4">
       <h2 class="text-2xl font-bold text-center mb-6">Sell a Gift Card</h2>
       <form id="sellForm" class="bg-white p-6 rounded-xl shadow space-y-4" onsubmit="submitSell(event)">
-        <select id="sellCard" class="w-full border p-3 rounded" required>
-          <option>Amazon</option>
-          <option>Apple / iTunes</option>
-          <option>Steam</option>
-          <option>Google Play</option>
-          <option>Visa / Mastercard Prepaid</option>
-          <option>Other</option>
-        </select>
+        <select id="sellCard" class="w-full border p-3 rounded" required></select>
         <input id="sellAmount" type="number" placeholder="Face value (USD)" class="w-full border p-3 rounded" required>
+        <select id="sellCountry" class="w-full border p-3 rounded"></select>
         <select id="sellFormat" class="w-full border p-3 rounded">
           <option>E-code / Digital</option>
           <option>Physical Card</option>
@@ -134,18 +128,19 @@
 
   <section class="py-12 bg-white">
     <div class="max-w-6xl mx-auto px-4">
-      <h2 class="text-2xl font-bold text-center mb-6">Admin (Demo)</h2>
-      <button onclick="loadAdminOrders()" class="bg-gray-700 text-white px-4 py-2 rounded mb-4">Refresh Orders</button>
+      <h2 class="text-2xl font-bold text-center mb-6">Admin Dashboard</h2>
+      <button onclick="loadAdminOrders()" class="bg-gray-700 text-white px-4 py-2 rounded mb-4">Refresh</button>
       <div class="overflow-x-auto">
         <table class="min-w-full text-sm">
           <thead class="bg-gray-100">
             <tr>
               <th class="p-2 text-left">ID</th>
               <th class="p-2 text-left">User</th>
+              <th class="p-2 text-left">Country</th>
               <th class="p-2 text-left">Card</th>
               <th class="p-2 text-left">Amount</th>
               <th class="p-2 text-left">Status</th>
-              <th class="p-2 text-left">Action</th>
+              <th class="p-2 text-left">Actions</th>
             </tr>
           </thead>
           <tbody id="adminTable"></tbody>
@@ -155,79 +150,74 @@
   </section>
 
   <footer class="bg-gray-800 text-white py-8 text-center text-sm">
-    <p>CardSwap Demo — User accounts, wallet & order tracking</p>
-    <p class="text-gray-400 mt-1">Paystack integration enabled. For demonstration and testing.</p>
+    <p>CardSwap — Trade gift cards for Naira and Bitcoin</p>
   </footer>
 
   <script>
     let currentUser = null;
+    let countries = [];
+    let rates = {};
 
     async function api(path, opts = {}) {
-      const res = await fetch(path, {
-        ...opts,
-        headers: {'Content-Type': 'application/json', ...opts.headers},
-        credentials: 'include'
-      });
+      const res = await fetch(path, {...opts, headers: {'Content-Type': 'application/json', ...opts.headers}, credentials: 'include'});
       return res.json();
+    }
+
+    async function loadMeta() {
+      countries = await api('/api/countries');
+      rates = await api('/api/rates');
+      const btc = await api('/api/btc-rate');
+      document.getElementById('btcRate').textContent = '₦' + btc.btc_ngn.toLocaleString();
+      document.getElementById('btcUsd').textContent = '$' + btc.btc_usd.toLocaleString();
+      const opts = Object.keys(rates).map(c => `<option>${c}</option>`).join('');
+      document.getElementById('cardSelect').innerHTML = opts;
+      document.getElementById('sellCard').innerHTML = opts;
+      const cOpts = countries.map(c => `<option>${c}</option>`).join('');
+      document.getElementById('regCountry').innerHTML = cOpts;
+      document.getElementById('sellCountry').innerHTML = cOpts;
+      calculate();
     }
 
     function showLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
     function showRegister() { document.getElementById('registerModal').classList.remove('hidden'); }
-    function showDashboard() { 
-      document.getElementById('dashboardModal').classList.remove('hidden'); 
-      loadMyOrders();
-    }
-    function hideModals() {
-      document.querySelectorAll('[id$="Modal"]').forEach(m => m.classList.add('hidden'));
-    }
+    function showDashboard() { document.getElementById('dashboardModal').classList.remove('hidden'); loadMyOrders(); }
+    function hideModals() { document.querySelectorAll('[id$="Modal"]').forEach(m => m.classList.add('hidden')); }
 
     async function register() {
-      const data = await api('/api/register', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: document.getElementById('regName').value,
-          email: document.getElementById('regEmail').value,
-          phone: document.getElementById('regPhone').value,
-          password: document.getElementById('regPassword').value
-        })
-      });
+      const data = await api('/api/register', {method:'POST', body: JSON.stringify({
+        name: document.getElementById('regName').value,
+        email: document.getElementById('regEmail').value,
+        phone: document.getElementById('regPhone').value,
+        country: document.getElementById('regCountry').value,
+        password: document.getElementById('regPassword').value
+      })});
       if (data.success) {
         hideModals();
-        checkAuth();
-      } else {
-        document.getElementById('regMsg').textContent = data.message;
-      }
+        document.getElementById('verifyModal').classList.remove('hidden');
+        document.getElementById('verifyMsg').textContent = 'Code: ' + data.verification_code + ' (also sent to Emmyreign414@gmail.com)';
+      } else document.getElementById('regMsg').textContent = data.message;
+    }
+
+    async function verifyEmail() {
+      const data = await api('/api/verify-email', {method:'POST', body: JSON.stringify({code: document.getElementById('verifyCode').value})});
+      document.getElementById('verifyMsg').textContent = data.message;
+      if (data.success) { hideModals(); checkAuth(); }
     }
 
     async function login() {
-      const data = await api('/api/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: document.getElementById('loginEmail').value,
-          password: document.getElementById('loginPassword').value
-        })
-      });
-      if (data.success) {
-        hideModals();
-        checkAuth();
-      } else {
-        document.getElementById('loginMsg').textContent = data.message;
-      }
+      const data = await api('/api/login', {method:'POST', body: JSON.stringify({
+        email: document.getElementById('loginEmail').value,
+        password: document.getElementById('loginPassword').value
+      })});
+      if (data.success) { hideModals(); checkAuth(); }
+      else document.getElementById('loginMsg').textContent = data.message;
     }
 
-    async function logout() {
-      await api('/api/logout', {method: 'POST'});
-      currentUser = null;
-      updateUI();
-    }
+    async function logout() { await api('/api/logout', {method:'POST'}); currentUser = null; updateUI(); }
 
     async function checkAuth() {
       const data = await api('/api/me');
-      if (data.logged_in) {
-        currentUser = data.user;
-      } else {
-        currentUser = null;
-      }
+      currentUser = data.logged_in ? data.user : null;
       updateUI();
     }
 
@@ -235,8 +225,9 @@
       if (currentUser) {
         document.getElementById('authArea').classList.add('hidden');
         document.getElementById('userArea').classList.remove('hidden');
-        document.getElementById('walletDisplay').textContent = '₦' + Number(currentUser.wallet_balance).toLocaleString();
-        document.getElementById('dashWallet').textContent = '₦' + Number(currentUser.wallet_balance).toLocaleString();
+        document.getElementById('walletDisplay').textContent = '₦' + Number(currentUser.wallet_balance||0).toLocaleString();
+        document.getElementById('dashWallet').textContent = '₦' + Number(currentUser.wallet_balance||0).toLocaleString();
+        document.getElementById('dashBTC').textContent = Number(currentUser.btc_balance||0).toFixed(6) + ' BTC';
       } else {
         document.getElementById('authArea').classList.remove('hidden');
         document.getElementById('userArea').classList.add('hidden');
@@ -246,64 +237,37 @@
     async function calculate() {
       const card = document.getElementById('cardSelect').value;
       const amount = document.getElementById('amount').value;
-      const data = await api('/api/calculate', {method:'POST', body: JSON.stringify({card, amount})});
-      document.getElementById('rateDisplay').textContent = '₦' + data.rate.toLocaleString() + ' / $1';
-      document.getElementById('payoutDisplay').textContent = '₦' + data.payout.toLocaleString();
+      const rate = rates[card] || 800;
+      document.getElementById('rateDisplay').textContent = '₦' + rate.toLocaleString() + ' / $1';
+      document.getElementById('payoutDisplay').textContent = '₦' + (rate * amount).toLocaleString();
     }
 
     async function submitSell(e) {
       e.preventDefault();
       if (!currentUser) { showLogin(); return; }
-      const data = await api('/api/sell', {
-        method: 'POST',
-        body: JSON.stringify({
-          card_type: document.getElementById('sellCard').value,
-          amount: document.getElementById('sellAmount').value,
-          card_format: document.getElementById('sellFormat').value
-        })
-      });
+      const data = await api('/api/sell', {method:'POST', body: JSON.stringify({
+        card_type: document.getElementById('sellCard').value,
+        amount: document.getElementById('sellAmount').value,
+        country: document.getElementById('sellCountry').value,
+        card_format: document.getElementById('sellFormat').value
+      })});
       const div = document.getElementById('sellResult');
       div.classList.remove('hidden');
-      div.innerHTML = data.success 
-        ? `<strong>Order ${data.order_id}</strong> submitted. Estimated payout: ₦${data.estimated_payout.toLocaleString()}`
-        : data.message;
+      div.innerHTML = data.success ? `Order ${data.order_id} submitted. Est. ₦${data.estimated_payout.toLocaleString()}` : data.message;
     }
 
     async function loadMyOrders() {
       const orders = await api('/api/my-orders');
       document.getElementById('myOrders').innerHTML = orders.map(o => 
-        `<div class="border p-2 rounded text-sm">
-          <strong>${o.id}</strong> — ${o.card_type} $${o.amount} — <span class="font-medium">${o.status}</span>
-          <div class="text-xs text-gray-500">${o.verification_note || ''}</div>
-        </div>`
-      ).join('') || '<p class="text-gray-500">No orders yet</p>';
+        `<div class="border p-2 rounded text-sm"><strong>${o.id}</strong> — ${o.card_type} $${o.amount} (${o.country}) — ${o.status}</div>`
+      ).join('') || '<p class="text-gray-500">No orders</p>';
     }
 
     async function fundWallet() {
       const amount = document.getElementById('fundAmount').value;
-      const msg = document.getElementById('fundMsg');
-      msg.textContent = 'Initializing...';
-      const data = await api('/api/paystack/initialize', {
-        method: 'POST',
-        body: JSON.stringify({ amount: parseFloat(amount) })
-      });
-      if (data.success && data.authorization_url) {
-        window.location.href = data.authorization_url;
-      } else {
-        msg.textContent = data.message || 'Failed to start payment';
-      }
-    }
-
-    async function withdraw() {
-      const data = await api('/api/withdraw', {
-        method: 'POST',
-        body: JSON.stringify({
-          amount: document.getElementById('withdrawAmount').value,
-          account: document.getElementById('withdrawAccount').value
-        })
-      });
-      alert(data.message || (data.success ? 'Withdrawal recorded' : 'Failed'));
-      if (data.success) checkAuth();
+      const data = await api('/api/paystack/initialize', {method:'POST', body: JSON.stringify({amount: parseFloat(amount)})});
+      if (data.success && data.authorization_url) window.location.href = data.authorization_url;
+      else document.getElementById('fundMsg').textContent = data.message || 'Failed';
     }
 
     async function loadAdminOrders() {
@@ -312,22 +276,32 @@
         <tr class="border-t">
           <td class="p-2 font-mono">${o.id}</td>
           <td class="p-2">${o.name || '—'}</td>
+          <td class="p-2">${o.country || o.user_country || '—'}</td>
           <td class="p-2">${o.card_type}</td>
           <td class="p-2">$${o.amount}</td>
           <td class="p-2">${o.status}</td>
-          <td class="p-2"><button onclick="verify('${o.id}')" class="text-blue-600">Verify</button></td>
+          <td class="p-2 space-x-1">
+            <button onclick="adminAction('${o.id}','approve')" class="text-green-600 text-xs">Approve</button>
+            <button onclick="adminAction('${o.id}','reject')" class="text-red-600 text-xs">Reject</button>
+            <button onclick="convertBTC('${o.id}')" class="text-orange-600 text-xs">→ BTC</button>
+          </td>
         </tr>
       `).join('');
     }
 
-    async function verify(id) {
-      await api(`/api/admin/verify/${id}`, {method:'POST'});
-      loadAdminOrders();
-      checkAuth();
+    async function adminAction(id, action) {
+      await api(`/api/admin/verify/${id}`, {method:'POST', body: JSON.stringify({action})});
+      loadAdminOrders(); checkAuth();
     }
 
+    async function convertBTC(id) {
+      const data = await api(`/api/admin/convert-to-btc/${id}`, {method:'POST'});
+      alert(data.success ? `Converted: ${data.btc_amount} BTC` : data.message);
+      loadAdminOrders(); checkAuth();
+    }
+
+    loadMeta();
     checkAuth();
-    calculate();
   </script>
 </body>
 </html>
